@@ -2953,6 +2953,8 @@ body::before {
 
 
 /* ===== Templat aktiviti + Takwim cuti ===== */
+#mainApp .pdpr-chip { padding:6px 11px; border:1px solid #c9a9ee; background:#fff; color:#6b3fc0; border-radius:16px; cursor:pointer; font-weight:600; font-family:'Cairo',sans-serif; transition:all 0.15s; }
+#mainApp .pdpr-chip:hover { background:#6b3fc0; color:#fff; border-color:#6b3fc0; }
 .tpl-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
 .tpl-bar select { flex:1; min-width:150px; padding:9px 11px; border:1px solid rgba(18,57,45,0.14); border-radius:10px; font-family:'Cairo',sans-serif; background:#fff; }
 .tpl-bar .btn { padding:9px 14px; }
@@ -3625,7 +3627,7 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
     <div class="card" style="margin-bottom:12px">
       <div class="card-body" style="padding:12px 16px">
         <label style="font-weight:700;color:var(--primary-dark);margin-bottom:10px;display:block">🗂 Jenis Sesi</label>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
           <label id="jenisPdP" onclick="setJenisSesi('pdp')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:2px solid var(--primary);border-radius:10px;cursor:pointer;font-weight:700;background:rgba(26,92,56,0.08);color:var(--primary);transition:all 0.2s">
             <input type="radio" name="jenisSesi" value="pdp" checked style="accent-color:var(--primary)"> 📚 PdP
           </label>
@@ -3634,6 +3636,9 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
           </label>
           <label id="jenisPeperiksaan" onclick="setJenisSesi('peperiksaan')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:2px solid #ddd;border-radius:10px;cursor:pointer;font-weight:700;color:#888;transition:all 0.2s">
             <input type="radio" name="jenisSesi" value="peperiksaan" style="accent-color:var(--primary)"> 📝 Peperiksaan
+          </label>
+          <label id="jenisProgram" onclick="setJenisSesi('program')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:2px solid #ddd;border-radius:10px;cursor:pointer;font-weight:700;color:#888;transition:all 0.2s">
+            <input type="radio" name="jenisSesi" value="program" style="accent-color:var(--primary)"> 🎯 Program/Aktiviti
           </label>
         </div>
       </div>
@@ -3735,6 +3740,18 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
           <button type="button" class="btn btn-outline" onclick="loadActivityTemplate()">Muat</button>
           <button type="button" class="btn btn-outline" onclick="saveActivityTemplate()">💾 Simpan Templat</button>
           <button type="button" class="btn btn-danger" onclick="deleteActivityTemplate()">Padam</button>
+        </div>
+        <div id="pdprSuggest" style="display:none;margin-bottom:12px;padding:12px;background:#f3ecfb;border:1.5px solid #d9c7f2;border-radius:10px">
+          <div style="font-weight:700;color:#6b3fc0;margin-bottom:8px">🏠 Templat Aktiviti PdPR <span style="font-weight:400;color:#999">— pilih satu, auto-isi aktiviti penuh 1 jam</span></div>
+          <select id="pdprTemplatePicker" onchange="applyPdprTemplate(this.value)" style="width:100%;padding:9px 11px;border:1px solid #c9a9ee;border-radius:10px;background:#fff;color:#6b3fc0;font-weight:600;font-family:'Cairo',sans-serif">
+            <option value="">— Pilih jenis aktiviti PdPR —</option>
+            <option value="kuiz">📝 Kuiz online (Google Form / Quizizz)</option>
+            <option value="video">▶️ Tonton video + tugasan</option>
+            <option value="bacaan">📖 Baca modul + ringkasan / peta minda</option>
+            <option value="hafazan">🎙️ Hafazan (hantar voice note)</option>
+            <option value="forum">💬 Perbincangan group / forum</option>
+            <option value="live">🎥 Kelas live (Google Meet)</option>
+          </select>
         </div>
         <div class="activity-list" id="activityList"></div>
         <div class="btn-row">
@@ -3931,12 +3948,17 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
               <select id="pepJenis" onchange="onPepJenisChange()">
                 <option value="">-- Pilih Jenis --</option>
                 <option value="Ujian Lisan">Ujian Lisan</option>
+                <option value="Ujian Lisan Bahasa Melayu SPM">Ujian Lisan Bahasa Melayu SPM</option>
+                <option value="Ujian Lisan Bahasa Inggeris SPM">Ujian Lisan Bahasa Inggeris SPM</option>
+                <option value="Ujian Amali Sains">Ujian Amali Sains</option>
                 <option value="Ujian Bulanan">Ujian Bulanan</option>
                 <option value="Pertengahan Tahun">Pertengahan Tahun</option>
                 <option value="Akhir Tahun">Akhir Tahun</option>
                 <option value="Percubaan SPM">Percubaan SPM</option>
+                <option value="Peperiksaan SPM Sebenar">Peperiksaan SPM Sebenar</option>
                 <option value="Percubaan SMA">Percubaan SMA</option>
                 <option value="Percubaan STAM">Percubaan STAM</option>
+                <option value="Pentaksiran Akhir Sesi Akademik (PASA)">Pentaksiran Akhir Sesi Akademik (PASA)</option>
                 <option value="Perbincangan Soalan Peperiksaan">Perbincangan Soalan Peperiksaan</option>
                 <option value="Ujian Sumatif">Ujian Sumatif</option>
                 <option value="Persediaan Peperiksaan">Persediaan Peperiksaan</option>
@@ -3995,6 +4017,68 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
         <button class="btn btn-outline" onclick="resetPeperiksaan()">🗑 Reset</button>
       </div>
     </div><!-- /formPeperiksaan -->
+
+    <!-- FORM PROGRAM/AKTIVITI -->
+    <div id="formProgram" style="display:none">
+      <div class="card">
+        <div class="card-header">🎯 Maklumat Program / Aktiviti</div>
+        <div class="card-body">
+          <div style="font-size:13px;color:var(--text-light);margin-bottom:12px">Untuk minggu selepas peperiksaan / aktiviti &amp; program sekolah — tak perlu Standard Pembelajaran.</div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div class="field">
+              <label>Tarikh</label>
+              <input type="date" id="prgTarikh">
+              <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:13px;color:var(--primary-dark);cursor:pointer">
+                <input type="checkbox" id="prgRangeToggle" onchange="togglePrgRange()" style="width:16px;height:16px"> Julat tarikh (beberapa hari serentak)
+              </label>
+            </div>
+            <div class="field">
+              <label>Minggu</label>
+              <input type="number" id="prgMinggu" min="1" max="52" placeholder="Minggu ke-">
+            </div>
+          </div>
+          <div class="field" id="prgEndWrap" style="display:none;margin-bottom:12px">
+            <label>Tarikh Akhir (julat)</label>
+            <input type="date" id="prgTarikhAkhir">
+            <div style="font-size:12px;color:var(--text-light);margin-top:4px">Rekod dibuat untuk setiap hari persekolahan (Isnin–Jumaat) dalam julat, langkau hujung minggu &amp; cuti.</div>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div class="field">
+              <label>Kelas / Tingkatan terlibat (pilihan)</label>
+              <select id="prgKelas"><option value="">-- Semua / Tidak berkaitan --</option></select>
+            </div>
+            <div class="field">
+              <label>Masa (pilihan)</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="time" id="prgMasaMula" style="flex:1">
+                <span>–</span>
+                <input type="time" id="prgMasaTamat" style="flex:1">
+              </div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>Nama Program / Aktiviti</label>
+            <input type="text" id="prgNama" placeholder="cth: Gotong-royong kelas, Program Motivasi, Aktiviti Kokurikulum...">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>Objektif / Tujuan (pilihan)</label>
+            <input type="text" id="prgObjektif" placeholder="cth: Memupuk kerjasama &amp; semangat berpasukan">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>Butiran Aktiviti</label>
+            <textarea id="prgButiran" placeholder="Terangkan aktiviti yang dijalankan..." style="min-height:90px"></textarea>
+          </div>
+          <div class="field">
+            <label>Refleksi / Catatan (pilihan)</label>
+            <textarea id="prgRefleksi" placeholder="Refleksi atau catatan tambahan..." style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:12px">
+        <button class="btn btn-primary" id="btnSubmitPrg" onclick="submitProgram()">💾 Simpan Program/Aktiviti</button>
+        <button class="btn btn-outline" onclick="resetProgram()">🗑 Reset</button>
+      </div>
+    </div><!-- /formProgram -->
 
   </div>
 
@@ -9250,6 +9334,28 @@ function addActivity() {
   const items = document.querySelectorAll('.activity-item');
   renderActivityRow(items.length+1,'','');
 }
+const PDPR_TEMPLATES = {
+  kuiz: 'Murid menjawab kuiz{T} melalui Google Form / Quizizz dalam tempoh satu jam yang ditetapkan (auto-mark). Arahan dan pautan dihantar dalam group kelas. Kehadiran dikira berdasarkan murid yang menghantar jawapan kuiz.',
+  video: 'Murid menonton video pembelajaran{T}, mencatat isi penting, kemudian menjawab soalan susulan dan menghantar hasil kerja dalam tempoh satu jam. Kehadiran dikira berdasarkan murid yang menghantar tugasan.',
+  bacaan: 'Murid membaca modul / nota PdPR{T}, membuat ringkasan atau peta minda, dan menghantar gambar hasil kerja untuk semakan dalam tempoh satu jam. Kehadiran dikira berdasarkan murid yang menghantar hasil kerja.',
+  hafazan: 'Murid menghafaz dalil / nas yang ditetapkan{T} dan menghantar rakaman suara (voice note) sebagai bukti dalam tempoh satu jam. Kehadiran dikira berdasarkan murid yang menghantar rakaman.',
+  forum: 'Murid menyertai perbincangan{T} dalam group WhatsApp / Telegram dan menjawab soalan cungkil guru dalam tempoh satu jam. Kehadiran dikira berdasarkan murid yang menyertai perbincangan.',
+  live: 'Murid menyertai sesi pembelajaran live melalui Google Meet{T} selama satu jam, mengikuti penerangan guru dan sesi soal jawab. Kehadiran dikira berdasarkan murid yang menyertai sesi.'
+};
+function applyPdprTemplate(key) {
+  if(!key) return;
+  const maudhuEl = document.getElementById('maudhu');
+  let tajuk = '';
+  if(maudhuEl && maudhuEl.value && maudhuEl.selectedIndex >= 0) {
+    tajuk = (maudhuEl.options[maudhuEl.selectedIndex].textContent || '').trim().replace(/^\d+\.\s*/, '');
+  }
+  const t = tajuk ? ' tajuk ' + tajuk : '';
+  const teks = PDPR_TEMPLATES[key].replace('{T}', t);
+  renderActivities([['60 min', teks]]);
+  const picker = document.getElementById('pdprTemplatePicker');
+  if(picker) picker.value = '';
+  showToast('✅ Aktiviti PdPR 1 jam dimuatkan');
+}
 function clearActivities() { renderActivities([]); }
 function getSessionMinutes() {
   const mula = document.getElementById('masaMula') ? document.getElementById('masaMula').value : '';
@@ -9761,7 +9867,7 @@ let currentJenisSesi = 'pdp';
 function setJenisSesi(jenis) {
   currentJenisSesi = jenis;
   // Update card styles
-  const cards = { pdp:'jenisPdP', pdpr:'jenisPdPR', lisan:'jenisLisan', peperiksaan:'jenisPeperiksaan' };
+  const cards = { pdp:'jenisPdP', pdpr:'jenisPdPR', lisan:'jenisLisan', peperiksaan:'jenisPeperiksaan', program:'jenisProgram' };
   Object.entries(cards).forEach(([key, id]) => {
     const el = document.getElementById(id);
     if(!el) return;
@@ -9781,17 +9887,23 @@ function setJenisSesi(jenis) {
   document.getElementById('btnRowPdP').style.display = isPdpLike ? '' : 'none';
   document.getElementById('formLisan').style.display = jenis==='lisan' ? '' : 'none';
   document.getElementById('formPeperiksaan').style.display = jenis==='peperiksaan' ? '' : 'none';
+  const formProgram = document.getElementById('formProgram');
+  if(formProgram) formProgram.style.display = jenis==='program' ? '' : 'none';
   const buktiField = document.getElementById('buktiField');
   if(buktiField) buktiField.style.display = (jenis === 'pdpr') ? '' : 'none';
-  // Populate kelas dropdowns for lisan/peperiksaan
-  if(jenis === 'peperiksaan' || jenis === 'lisan') {
+  const pdprSuggest = document.getElementById('pdprSuggest');
+  if(pdprSuggest) pdprSuggest.style.display = (jenis === 'pdpr') ? '' : 'none';
+  // Populate kelas dropdowns for lisan/peperiksaan/program
+  if(jenis === 'peperiksaan' || jenis === 'lisan' || jenis === 'program') {
     syncExamKelasOptions();
     // Set today
     const today = new Date().toISOString().split('T')[0];
     const lisanTarikh = document.getElementById('lisanTarikh');
     const pepTarikh = document.getElementById('pepTarikh');
+    const prgTarikh = document.getElementById('prgTarikh');
     if(lisanTarikh && !lisanTarikh.value) lisanTarikh.value = today;
     if(pepTarikh && !pepTarikh.value) pepTarikh.value = today;
+    if(prgTarikh && !prgTarikh.value) prgTarikh.value = today;
   }
 }
 
@@ -9802,9 +9914,18 @@ function syncExamKelasOptions() {
   ['lisanKelas','pepKelas'].forEach(id => {
     const sel = document.getElementById(id);
     if(!sel) return;
+    const cur = sel.value;
     sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
     kelasSrc.forEach(k => sel.innerHTML += `<option value="${k}">${k}</option>`);
+    if(cur) sel.value = cur;
   });
+  const prgSel = document.getElementById('prgKelas');
+  if(prgSel) {
+    const cur = prgSel.value;
+    prgSel.innerHTML = '<option value="">-- Semua / Tidak berkaitan --</option>';
+    kelasSrc.forEach(k => prgSel.innerHTML += `<option value="${k}">${k}</option>`);
+    if(cur) prgSel.value = cur;
+  }
 }
 
 async function submitLisan() {
@@ -10010,6 +10131,67 @@ function resetPeperiksaan() {
   const ew = document.getElementById('pepEndWrap'); if(ew) ew.style.display = 'none';
 }
 
+// ===== PROGRAM / AKTIVITI =====
+function togglePrgRange() {
+  const on = document.getElementById('prgRangeToggle') && document.getElementById('prgRangeToggle').checked;
+  const wrap = document.getElementById('prgEndWrap');
+  if(wrap) wrap.style.display = on ? '' : 'none';
+}
+function resetProgram() {
+  ['prgTarikh','prgMinggu','prgKelas','prgMasaMula','prgMasaTamat','prgNama','prgObjektif','prgButiran','prgRefleksi','prgTarikhAkhir'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  const rt = document.getElementById('prgRangeToggle'); if(rt) rt.checked = false;
+  const ew = document.getElementById('prgEndWrap'); if(ew) ew.style.display = 'none';
+}
+async function submitProgram() {
+  const data = {
+    cikgu_username: currentUser.username,
+    cikgu_nama: currentUser.nama,
+    tarikh: document.getElementById('prgTarikh').value,
+    minggu: parseInt(document.getElementById('prgMinggu').value)||null,
+    kelas: document.getElementById('prgKelas').value || '-',
+    masa_mula: document.getElementById('prgMasaMula').value || null,
+    masa_tamat: document.getElementById('prgMasaTamat').value || null,
+    jenis_sesi: 'program',
+    maudhu: document.getElementById('prgNama').value,      // Nama program/aktiviti
+    mahara: document.getElementById('prgObjektif').value,  // Objektif/tujuan
+    mc: document.getElementById('prgButiran').value,       // Butiran aktiviti
+    refleksi: document.getElementById('prgRefleksi').value
+  };
+  if(!data.tarikh || !data.maudhu) { showToast('⚠️ Sila isi Tarikh & Nama Program/Aktiviti'); return; }
+  try {
+    if(editingRecord && editingRecord.jenis === 'program') {
+      await sb('PATCH', `${editingRecord.table}?id=eq.${editingRecord.id}`, data);
+      showToast('✅ Program/Aktiviti dikemas kini!');
+      exitEditMode(); resetProgram(); setJenisSesi('pdp'); switchTab('history'); return;
+    }
+    data.created_at = new Date().toISOString();
+    const rangeOn = document.getElementById('prgRangeToggle') && document.getElementById('prgRangeToggle').checked;
+    const endDate = document.getElementById('prgTarikhAkhir') ? document.getElementById('prgTarikhAkhir').value : '';
+    if(rangeOn && endDate && endDate >= data.tarikh) {
+      const dates = [];
+      let cur = data.tarikh, guard = 0;
+      while(cur <= endDate && guard < 60) {
+        const dow = new Date(cur + 'T00:00:00').getDay();
+        if(dow !== 0 && dow !== 6 && !isHoliday(cur)) dates.push(cur);
+        cur = addDaysISO(cur, 1); guard++;
+      }
+      if(!dates.length) { showToast('⚠️ Tiada hari persekolahan dalam julat'); return; }
+      let created = 0;
+      for(const dt of dates) {
+        const rec = { ...data, tarikh: dt, created_at: new Date().toISOString() };
+        await sb('POST', getTable(), rec); created++;
+      }
+      showToast(`✅ ${created} rekod program/aktiviti disimpan`);
+      resetProgram(); switchTab('history'); return;
+    }
+    await sb('POST', getTable(), data);
+    showToast('✅ Program/Aktiviti disimpan!');
+    resetProgram(); switchTab('history');
+  } catch(e) { showToast('❌ Ralat menyimpan program/aktiviti'); }
+}
+
 // ===== EDIT RPH =====
 let editingRecord = null;
 
@@ -10023,7 +10205,7 @@ async function editRPH(id) {
     r = data[0];
   } catch(e) { showToast('❌ Ralat: ' + e.message); return; }
 
-  const jenis = r.jenis_sesi === 'peperiksaan' ? 'peperiksaan' : (r.jenis_sesi === 'pdpr' ? 'pdpr' : 'pdp');
+  const jenis = r.jenis_sesi === 'peperiksaan' ? 'peperiksaan' : (r.jenis_sesi === 'program' ? 'program' : (r.jenis_sesi === 'pdpr' ? 'pdpr' : 'pdp'));
   editingRecord = { id, table, tingkatan, jenis };
 
   // Align tingkatan (colour scheme, DSKP source, kelas dropdown)
@@ -10035,6 +10217,9 @@ async function editRPH(id) {
   if(jenis === 'peperiksaan') {
     setJenisSesi('peperiksaan');
     fillPepForm(r);
+  } else if(jenis === 'program') {
+    setJenisSesi('program');
+    fillPrgForm(r);
   } else {
     setJenisSesi(jenis);
     fillPdpForm(r);
@@ -10067,6 +10252,12 @@ async function duplicateRPH(id) {
     document.getElementById('pepHadir').value = '';
     document.getElementById('pepCatatan').value = '';
     showToast('Salinan peperiksaan dimuatkan. Semak tarikh dan kehadiran.');
+  } else if(r.jenis_sesi === 'program') {
+    setJenisSesi('program');
+    fillPrgForm(r);
+    document.getElementById('prgTarikh').value = formatDateForQuery(new Date());
+    document.getElementById('prgMinggu').value = '';
+    showToast('Salinan program/aktiviti dimuatkan. Semak tarikh & minggu.');
   } else {
     setJenisSesi(r.jenis_sesi === 'pdpr' ? 'pdpr' : 'pdp');
     fillPdpForm(r);
@@ -10171,18 +10362,34 @@ function fillPepForm(r) {
   document.getElementById('pepCatatan').value = r.catatan || '';
 }
 
+function fillPrgForm(r) {
+  // setJenisSesi('program') dah populate prgKelas + set today; override sekarang
+  const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.value = (v===null||v===undefined) ? '' : v; };
+  set('prgTarikh', r.tarikh);
+  set('prgMinggu', r.minggu);
+  set('prgKelas', (r.kelas && r.kelas !== '-') ? r.kelas : '');
+  set('prgMasaMula', r.masa_mula);
+  set('prgMasaTamat', r.masa_tamat);
+  set('prgNama', r.maudhu);
+  set('prgObjektif', r.mahara);
+  set('prgButiran', r.mc);
+  set('prgRefleksi', r.refleksi);
+}
+
 function enterEditMode(r) {
   const banner = document.getElementById('editBanner');
   const label = document.getElementById('editBannerLabel');
   if(label) {
-    const jenisTxt = editingRecord.jenis === 'peperiksaan' ? 'Peperiksaan' : 'RPH';
+    const jenisTxt = editingRecord.jenis === 'peperiksaan' ? 'Peperiksaan' : (editingRecord.jenis === 'program' ? 'Program/Aktiviti' : 'RPH');
     label.textContent = `${jenisTxt} · ${editingRecord.tingkatan} · ${r.kelas || ''} · ${r.tarikh || ''} — pinda & tekan Kemas Kini`;
   }
   if(banner) banner.style.display = 'flex';
   const btnPdP = document.getElementById('btnSubmitPdP');
   const btnPep = document.getElementById('btnSubmitPep');
+  const btnPrg = document.getElementById('btnSubmitPrg');
   if(btnPdP) btnPdP.innerHTML = '💾 Kemas Kini RPH';
   if(btnPep) btnPep.innerHTML = '💾 Kemas Kini Peperiksaan';
+  if(btnPrg) btnPrg.innerHTML = '💾 Kemas Kini Program';
 }
 
 function exitEditMode() {
@@ -10191,14 +10398,18 @@ function exitEditMode() {
   if(banner) banner.style.display = 'none';
   const btnPdP = document.getElementById('btnSubmitPdP');
   const btnPep = document.getElementById('btnSubmitPep');
+  const btnPrg = document.getElementById('btnSubmitPrg');
   if(btnPdP) btnPdP.innerHTML = '💾 حفظ وإرسال';
   if(btnPep) btnPep.innerHTML = '💾 Simpan Peperiksaan';
+  if(btnPrg) btnPrg.innerHTML = '💾 Simpan Program/Aktiviti';
 }
 
 function cancelEdit() {
   const wasPep = editingRecord && editingRecord.jenis === 'peperiksaan';
+  const wasPrg = editingRecord && editingRecord.jenis === 'program';
   exitEditMode();
   if(wasPep) { resetPeperiksaan(); setJenisSesi('pdp'); }
+  else if(wasPrg) { resetProgram(); setJenisSesi('pdp'); }
   else resetForm();
   showToast('✖ Edit dibatalkan');
 }
@@ -10596,12 +10807,21 @@ async function loadHistory() {
       const tingkatanPill = r._tingkatan ? `<span class="record-pill record-pill-accent">${escapeHtml(r._tingkatan)}</span>` : '';
       div.dataset.id = r.id;
       const isPepH = r.jenis_sesi === 'peperiksaan';
-      const metaText = isPepH ? `📝 ${safeText(r.jenis_peperiksaan,'Peperiksaan')} (${safeText(r.kertas,'Bertulis')})` : safeText(r.maudhu);
+      const isProgH = r.jenis_sesi === 'program';
+      const metaText = isPepH ? `📝 ${safeText(r.jenis_peperiksaan,'Peperiksaan')} (${safeText(r.kertas,'Bertulis')})`
+                     : isProgH ? `🎯 ${safeText(r.maudhu,'Program/Aktiviti')}`
+                     : safeText(r.maudhu);
       const bodyInfo = isPepH ? `
               ${renderRecordItem('نوع التقييم', safeText(r.jenis_peperiksaan,'Peperiksaan'))}
               ${renderRecordItem('الورقة', safeText(r.kertas,'Bertulis'))}
               ${renderRecordItem('الحضور', `${safeNumber(r.pelajar_hadir)}/${safeNumber(r.jumlah_pelajar)}`)}
-              ${r.catatan?renderRecordItem('ملاحظة', safeText(r.catatan), true):''}` : `
+              ${r.catatan?renderRecordItem('ملاحظة', safeText(r.catatan), true):''}`
+                     : isProgH ? `
+              ${renderRecordItem('Program / Aktiviti', safeText(r.maudhu))}
+              ${r.mahara?renderRecordItem('Objektif / Tujuan', safeText(r.mahara), true):''}
+              ${r.mc?renderRecordItem('Butiran Aktiviti', safeText(r.mc), true):''}
+              ${r.refleksi?renderRecordItem('Refleksi / Catatan', safeText(r.refleksi), true):''}`
+                     : `
               ${renderRecordItem('المهارة', safeText(r.mahara))}
               ${renderRecordItem('الموضوع', safeText(r.maudhu))}
               ${renderRecordItem('معيار المحتوى', safeText(r.mc), true)}
@@ -10621,6 +10841,7 @@ async function loadHistory() {
               <span class="record-pill">${safeText(r.tarikh,'')}</span>
               <span class="record-pill">Minggu ${safeText(r.minggu)}</span>
               ${r.jenis_sesi === 'pdpr' ? '<span class="record-pill" style="background:#e7e0f7;color:#6b3fc0">🏠 PdPR</span>' : ''}
+              ${r.jenis_sesi === 'program' ? '<span class="record-pill" style="background:#fde9d2;color:#9a6a1a">🎯 Program</span>' : ''}
             </div>
           </div>
         </div>
