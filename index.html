@@ -3847,7 +3847,7 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
             </div>
             <div class="field">
               <label>الفصل</label>
-              <select id="lisanKelas">
+              <select id="lisanKelas" onchange="handleKelasGabung('lisanKelas')">
                 <option value="">-- اختر الفصل --</option>
               </select>
             </div>
@@ -3939,7 +3939,7 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
           <div class="grid-2" style="margin-bottom:12px">
             <div class="field">
               <label>Kelas</label>
-              <select id="pepKelas" onchange="autoFillPepMasa()">
+              <select id="pepKelas" onchange="onPepKelasChange()">
                 <option value="">-- Pilih Kelas --</option>
               </select>
             </div>
@@ -3957,7 +3957,9 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
                 <option value="Percubaan SPM">Percubaan SPM</option>
                 <option value="Peperiksaan SPM Sebenar">Peperiksaan SPM Sebenar</option>
                 <option value="Percubaan SMA">Percubaan SMA</option>
+                <option value="Peperiksaan SMA Sebenar">Peperiksaan SMA Sebenar</option>
                 <option value="Percubaan STAM">Percubaan STAM</option>
+                <option value="Peperiksaan STAM Sebenar">Peperiksaan STAM Sebenar</option>
                 <option value="Pentaksiran Akhir Sesi Akademik (PASA)">Pentaksiran Akhir Sesi Akademik (PASA)</option>
                 <option value="Perbincangan Soalan Peperiksaan">Perbincangan Soalan Peperiksaan</option>
                 <option value="Ujian Sumatif">Ujian Sumatif</option>
@@ -4045,7 +4047,7 @@ body{ background:#f4f7f3 !important; background-image:none !important; }
           <div class="grid-2" style="margin-bottom:12px">
             <div class="field">
               <label>Kelas / Tingkatan terlibat (pilihan)</label>
-              <select id="prgKelas"><option value="">-- Semua / Tidak berkaitan --</option></select>
+              <select id="prgKelas" onchange="handleKelasGabung('prgKelas')"><option value="">-- Semua / Tidak berkaitan --</option></select>
             </div>
             <div class="field">
               <label>Masa (pilihan)</label>
@@ -4550,6 +4552,17 @@ Rabu | 4C | T4 | Usul | 11:30 | 12:30"></textarea>
 </div>
 
 <div class="toast" id="toast"></div>
+<div id="gabungModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.45);align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:14px;max-width:360px;width:90%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,0.25)">
+    <div style="font-weight:800;color:var(--primary);margin-bottom:4px">➕ Gabungan Kelas</div>
+    <div style="color:#999;margin-bottom:14px">Tanda kelas yang nak digabung (minimum 2).</div>
+    <div id="gabungList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-outline" onclick="closeGabungPicker()">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="confirmGabung()">Guna Gabungan</button>
+    </div>
+  </div>
+</div>
 
 <!-- DELETE MODAL -->
 <div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:20px">
@@ -5593,6 +5606,7 @@ function updateTingkatanUI() {
   if(kelasSel){
     kelasSel.innerHTML='<option value="">-- اختر الفصل --</option>';
     getKelasOptions().forEach(k=>kelasSel.innerHTML+=`<option value="${k}">${k}</option>`);
+    kelasSel.innerHTML+='<option value="__GABUNG__">➕ Gabungan kelas…</option>';
   }
 
   // Reset DSKP + isi المهارة ikut bidang tingkatan semasa
@@ -9776,7 +9790,66 @@ async function submitRPH() {
   }
 }
 
+// ===== GABUNGAN KELAS =====
+let _kelasPrev = {};
+let gabungTarget = null;
+function handleKelasGabung(selId) {
+  const sel = document.getElementById(selId);
+  if(!sel) return false;
+  if(sel.value === '__GABUNG__') {
+    sel.value = _kelasPrev[selId] || '';
+    openGabungPicker(selId);
+    return true;
+  }
+  _kelasPrev[selId] = sel.value;
+  return false;
+}
+function onPepKelasChange() {
+  if(handleKelasGabung('pepKelas')) return;
+  autoFillPepMasa();
+}
+function ensureKelasOption(selId, val) {
+  const sel = document.getElementById(selId);
+  if(!sel || !val) return;
+  if([...sel.options].some(o => o.value === val)) return;
+  const opt = document.createElement('option');
+  opt.value = val; opt.textContent = val;
+  const gab = [...sel.options].find(o => o.value === '__GABUNG__');
+  if(gab) sel.insertBefore(opt, gab); else sel.appendChild(opt);
+}
+function openGabungPicker(selId) {
+  gabungTarget = selId;
+  const list = document.getElementById('gabungList');
+  const opts = getKelasOptions();
+  const curVal = _kelasPrev[selId] || '';
+  const curParts = curVal.split(' + ');
+  list.innerHTML = opts.map(k => `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" class="gabung-cb" value="${k}" ${curParts.includes(k)?'checked':''} style="accent-color:var(--primary);width:18px;height:18px"> ${k}</label>`).join('');
+  document.getElementById('gabungModal').style.display = 'flex';
+}
+function closeGabungPicker() {
+  const m = document.getElementById('gabungModal');
+  if(m) m.style.display = 'none';
+  gabungTarget = null;
+}
+function confirmGabung() {
+  if(!gabungTarget) return;
+  const checked = [...document.querySelectorAll('#gabungList .gabung-cb:checked')].map(c => c.value);
+  if(checked.length < 2) { showToast('⚠️ Pilih sekurang-kurangnya 2 kelas untuk gabung'); return; }
+  const label = checked.join(' + ');
+  const selId = gabungTarget;
+  const sel = document.getElementById(selId);
+  if(sel) {
+    ensureKelasOption(selId, label);
+    sel.value = label;
+    _kelasPrev[selId] = label;
+    if(selId === 'kelas') renderGhaiabOptions(label);
+  }
+  closeGabungPicker();
+  showToast('✅ Kelas gabungan: ' + label);
+}
+
 function onKelasChange() {
+  if(handleKelasGabung('kelas')) return;
   const kelas = document.getElementById('kelas').value;
   const muridList = adamData[kelas] || [];
   // Auto-fill jumlah pelajar
@@ -9917,6 +9990,8 @@ function syncExamKelasOptions() {
     const cur = sel.value;
     sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
     kelasSrc.forEach(k => sel.innerHTML += `<option value="${k}">${k}</option>`);
+    if(cur && cur !== '__GABUNG__' && !kelasSrc.includes(cur)) sel.innerHTML += `<option value="${cur}">${cur}</option>`;
+    sel.innerHTML += '<option value="__GABUNG__">➕ Gabungan kelas…</option>';
     if(cur) sel.value = cur;
   });
   const prgSel = document.getElementById('prgKelas');
@@ -9924,6 +9999,8 @@ function syncExamKelasOptions() {
     const cur = prgSel.value;
     prgSel.innerHTML = '<option value="">-- Semua / Tidak berkaitan --</option>';
     kelasSrc.forEach(k => prgSel.innerHTML += `<option value="${k}">${k}</option>`);
+    if(cur && cur !== '__GABUNG__' && !kelasSrc.includes(cur)) prgSel.innerHTML += `<option value="${cur}">${cur}</option>`;
+    prgSel.innerHTML += '<option value="__GABUNG__">➕ Gabungan kelas…</option>';
     if(cur) prgSel.value = cur;
   }
 }
@@ -10293,7 +10370,9 @@ function fillPdpForm(r) {
   document.getElementById('masaMula').value = r.masa_mula || '';
   document.getElementById('masaTamat').value = r.masa_tamat || '';
 
+  ensureKelasOption('kelas', r.kelas);
   document.getElementById('kelas').value = r.kelas || '';
+  _kelasPrev['kelas'] = r.kelas || '';
   onKelasChange(); // regenerates ghaiab list + autofills jumlah
 
   document.getElementById('mahara').value = r.mahara || '';
@@ -10350,7 +10429,9 @@ function fillPepForm(r) {
   // setJenisSesi('peperiksaan') has already populated pepKelas + set today; override now
   document.getElementById('pepTarikh').value = r.tarikh || '';
   document.getElementById('pepMinggu').value = r.minggu ?? '';
+  ensureKelasOption('pepKelas', r.kelas);
   document.getElementById('pepKelas').value = r.kelas || '';
+  _kelasPrev['pepKelas'] = r.kelas || '';
   document.getElementById('pepJenis').value = r.jenis_peperiksaan || '';
   const kertasEl = document.getElementById('pepKertas');
   if(kertasEl) kertasEl.value = r.kertas || 'Bertulis';
@@ -10367,7 +10448,9 @@ function fillPrgForm(r) {
   const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.value = (v===null||v===undefined) ? '' : v; };
   set('prgTarikh', r.tarikh);
   set('prgMinggu', r.minggu);
+  if(r.kelas && r.kelas !== '-') ensureKelasOption('prgKelas', r.kelas);
   set('prgKelas', (r.kelas && r.kelas !== '-') ? r.kelas : '');
+  _kelasPrev['prgKelas'] = (r.kelas && r.kelas !== '-') ? r.kelas : '';
   set('prgMasaMula', r.masa_mula);
   set('prgMasaTamat', r.masa_tamat);
   set('prgNama', r.maudhu);
